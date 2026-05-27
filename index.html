@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="EduTrack – Smart School Student Management System. Manage student profiles, attendance, exam marks, and generate instant report cards." />
+  <title>EduTrack – Smart School Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script>/* Auth guard – runs before body renders */
+  (function () { const s = Auth.requireAdmin(); if (!s) throw new Error('Redirect'); })();
+</script>
+
+<body>
+
+  <!-- ===== SIDEBAR NAV ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="12" fill="url(#lg1)" />
+          <path d="M20 8L32 14V20C32 26.627 26.627 32 20 32C13.373 32 8 26.627 8 20V14L20 8Z" fill="white"
+            fill-opacity="0.9" />
+          <path d="M15 20L18.5 23.5L25 17" stroke="#6c5ce7" stroke-width="2.5" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <defs>
+            <linearGradient id="lg1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#6c5ce7" />
+              <stop offset="1" stop-color="#a29bfe" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-name">EduTrack</span>
+        <span class="logo-sub">School Management</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section-label">Main</div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" id="nav-dashboard" onclick="showPage('dashboard')">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" id="nav-students" onclick="showPage('students')">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label">Students</span>
+      </a>
+      <a href="#" class="nav-item" id="nav-attendance" onclick="showPage('attendance')">
+        <span class="nav-icon">📋</span>
+        <span class="nav-label">Attendance</span>
+      </a>
+      <a href="#" class="nav-item" id="nav-marks" onclick="showPage('marks')">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Exam Marks</span>
+      </a>
+      <a href="#" class="nav-item" id="nav-reports" onclick="showPage('reports')">
+        <span class="nav-icon">📄</span>
+        <span class="nav-label">Report Cards</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-section-label">System</div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item" id="nav-analytics" onclick="showPage('analytics')">
+        <span class="nav-icon">📈</span>
+        <span class="nav-label">Analytics</span>
+      </a>
+      <a href="#" class="nav-item" id="nav-teachers" onclick="showPage('teachers')">
+        <span class="nav-icon">👨‍🏫</span>
+        <span class="nav-label">Teachers</span>
+      </a>
+      <a href="#" class="nav-item" onclick="openSettings()">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">Settings</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="role-badge" style="margin-bottom:10px;">
+        <span class="role-dot"></span>
+        <span id="role-label">Admin Portal</span>
+      </div>
+      <button class="logout-btn" onclick="Auth.logout()">🚪 Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <div class="main-wrapper">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menu-toggle" onclick="toggleSidebar()">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="breadcrumb" id="breadcrumb">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <!-- Sheets Sync Status / Action -->
+        <div id="sheets-sync-topbar" style="display: none; align-items: center; gap: 10px; margin-right: 15px;">
+          <span id="sheets-sync-status-label"
+            style="font-size: 0.75rem; color: var(--text-secondary); background: rgba(255,255,255,0.05); padding: 4px 8px; border-radius: 6px;">Last
+            Synced: Never</span>
+          <button class="btn btn-secondary" onclick="syncGoogleSheets()"
+            style="padding: 6px 12px; font-size: 0.8rem; display: flex; align-items: center; gap: 6px; border: 1px solid rgba(108,92,231,0.3);">
+            <span id="sync-spinner"
+              style="display: none; width: 12px; height: 12px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite;"></span>
+            <span id="sync-btn-text">🔄 Sync Sheets</span>
+          </button>
+        </div>
+        <div class="topbar-search">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="global-search" placeholder="Search students..." oninput="globalSearch(this.value)" />
+        </div>
+        <div class="topbar-date" id="topbar-date"></div>
+        <div class="topbar-avatar">A</div>
+      </div>
+    </header>
+
+    <!-- PAGE CONTENT -->
+    <main class="content" id="content">
+      <!-- Sheets Sync Info Banner -->
+      <div id="sheets-sync-banner"
+        style="display: none; align-items: center; gap: 10px; background: rgba(108,92,231,0.08); border: 1px solid rgba(108,92,231,0.2); border-radius: 12px; padding: 12px 16px; margin-bottom: 20px; font-size: 0.85rem; color: var(--purple-light);">
+        <span>📊 <strong>Google Sheets Sync Mode Active</strong>: All student profiles, marks, and attendance are synced
+          from Google Sheets. To edit data, please open your configured Google Sheets. Any changes will show here after
+          clicking <strong>Sync Sheets</strong>.</span>
+      </div>
+
+      <!-- ===== DASHBOARD ===== -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Welcome back, Admin 👋</h1>
+            <p class="page-subtitle">Here's an overview of your school today.</p>
+          </div>
+          <button class="btn btn-primary" onclick="showPage('students')">
+            <span>+</span> Add Student
+          </button>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card" style="--accent: #6c5ce7;">
+            <div class="stat-icon">👥</div>
+            <div class="stat-info">
+              <div class="stat-value" id="stat-total">0</div>
+              <div class="stat-label">Total Students</div>
+            </div>
+            <div class="stat-glow"></div>
+          </div>
+          <div class="stat-card" style="--accent: #00cec9;">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+              <div class="stat-value" id="stat-attendance">0%</div>
+              <div class="stat-label">Avg. Attendance</div>
+            </div>
+            <div class="stat-glow"></div>
+          </div>
+          <div class="stat-card" style="--accent: #fd79a8;">
+            <div class="stat-icon">📊</div>
+            <div class="stat-info">
+              <div class="stat-value" id="stat-avg">0%</div>
+              <div class="stat-label">Class Average</div>
+            </div>
+            <div class="stat-glow"></div>
+          </div>
+          <div class="stat-card" style="--accent: #fdcb6e;">
+            <div class="stat-icon">🏆</div>
+            <div class="stat-info">
+              <div class="stat-value" id="stat-toppers">0</div>
+              <div class="stat-label">Top Performers</div>
+            </div>
+            <div class="stat-glow"></div>
+          </div>
+        </div>
+
+        <!-- Recent Students + Quick Attendance -->
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Recent Students</h2>
+              <button class="btn-link" onclick="showPage('students')">View All →</button>
+            </div>
+            <div id="recent-students-list" class="recent-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Today's Quick Stats</h2>
+            </div>
+            <div id="quick-stats-content" class="quick-stats"></div>
+          </div>
+        </div>
+
+        <!-- Top Performers -->
+        <div class="card" style="margin-top:1.5rem;">
+          <div class="card-header">
+            <h2 class="card-title">🏆 Top Performers</h2>
+            <button class="btn-link" onclick="showPage('reports')">View Reports →</button>
+          </div>
+          <div id="top-performers-list"></div>
+        </div>
+      </section>
+
+      <!-- ===== STUDENTS PAGE ===== -->
+      <section class="page" id="page-students">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Student Profiles</h1>
+            <p class="page-subtitle">Manage all student records in one place.</p>
+          </div>
+          <button class="btn btn-primary" id="add-student-btn" onclick="openStudentModal()">
+            <span>+</span> New Student
+          </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-bar">
+          <input type="text" id="student-search" class="filter-input" placeholder="🔍  Search by name or ID..."
+            oninput="renderStudentTable()" />
+          <select id="filter-class" class="filter-select" onchange="renderStudentTable()">
+            <option value="">All Classes</option>
+            <option value="1">Class 1</option>
+            <option value="2">Class 2</option>
+            <option value="3">Class 3</option>
+            <option value="4">Class 4</option>
+            <option value="5">Class 5</option>
+            <option value="6">Class 6</option>
+            <option value="7">Class 7</option>
+            <option value="8">Class 8</option>
+            <option value="9">Class 9</option>
+            <option value="10">Class 10</option>
+          </select>
+          <select id="filter-gender" class="filter-select" onchange="renderStudentTable()">
+            <option value="">All Genders</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table" id="students-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>ID</th>
+                  <th>Class</th>
+                  <th>Gender</th>
+                  <th>Parent</th>
+                  <th>Contact</th>
+                  <th>Avg. Marks</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="students-tbody"></tbody>
+            </table>
+          </div>
+          <div id="students-empty" class="empty-state" style="display:none;">
+            <div class="empty-icon">🎓</div>
+            <p>No students yet. Add your first student!</p>
+            <button class="btn btn-primary" id="add-student-empty-btn" onclick="openStudentModal()">Add Student</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ATTENDANCE PAGE ===== -->
+      <section class="page" id="page-attendance">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Daily Attendance</h1>
+            <p class="page-subtitle">Mark and track student attendance records.</p>
+          </div>
+          <div class="header-controls">
+            <input type="date" id="attendance-date" class="filter-input" style="width:auto;" />
+            <select id="attendance-class" class="filter-select" onchange="renderAttendanceTable()">
+              <option value="">Select Class</option>
+              <option value="1">Class 1</option>
+              <option value="2">Class 2</option>
+              <option value="3">Class 3</option>
+              <option value="4">Class 4</option>
+              <option value="5">Class 5</option>
+              <option value="6">Class 6</option>
+              <option value="7">Class 7</option>
+              <option value="8">Class 8</option>
+              <option value="9">Class 9</option>
+              <option value="10">Class 10</option>
+            </select>
+            <button class="btn btn-primary" id="save-attendance-btn" onclick="saveAttendance()">💾 Save
+              Attendance</button>
+          </div>
+        </div>
+
+        <div class="attendance-summary" id="attendance-summary">
+          <div class="att-pill att-present" id="att-count-present">Present: 0</div>
+          <div class="att-pill att-absent" id="att-count-absent">Absent: 0</div>
+          <div class="att-pill att-late" id="att-count-late">Late: 0</div>
+        </div>
+
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table" id="attendance-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>ID</th>
+                  <th>Status</th>
+                  <th>Remark</th>
+                </tr>
+              </thead>
+              <tbody id="attendance-tbody"></tbody>
+            </table>
+          </div>
+          <div id="attendance-empty" class="empty-state">
+            <div class="empty-icon">📋</div>
+            <p>Select a class and date to mark attendance.</p>
+          </div>
+        </div>
+
+        <!-- Attendance History -->
+        <div class="card" style="margin-top:1.5rem;">
+          <div class="card-header">
+            <h2 class="card-title">Attendance History</h2>
+          </div>
+          <div id="attendance-history"></div>
+        </div>
+      </section>
+
+      <!-- ===== MARKS PAGE ===== -->
+      <section class="page" id="page-marks">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Exam Marks</h1>
+            <p class="page-subtitle">Input and manage student examination results.</p>
+          </div>
+          <div class="header-controls">
+            <select id="marks-class" class="filter-select" onchange="renderMarksTable()">
+              <option value="">Select Class</option>
+              <option value="1">Class 1</option>
+              <option value="2">Class 2</option>
+              <option value="3">Class 3</option>
+              <option value="4">Class 4</option>
+              <option value="5">Class 5</option>
+              <option value="6">Class 6</option>
+              <option value="7">Class 7</option>
+              <option value="8">Class 8</option>
+              <option value="9">Class 9</option>
+              <option value="10">Class 10</option>
+            </select>
+            <select id="marks-exam" class="filter-select">
+              <option value="Unit Test 1">Unit Test 1</option>
+              <option value="Unit Test 2">Unit Test 2</option>
+              <option value="Midterm">Midterm</option>
+              <option value="Final Exam">Final Exam</option>
+            </select>
+            <button class="btn btn-primary" id="save-marks-btn" onclick="saveMarks()">💾 Save Marks</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table" id="marks-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Math <span class="max-marks">/100</span></th>
+                  <th>Science <span class="max-marks">/100</span></th>
+                  <th>English <span class="max-marks">/100</span></th>
+                  <th>History <span class="max-marks">/100</span></th>
+                  <th>Computer <span class="max-marks">/100</span></th>
+                  <th>Total <span class="max-marks">/500</span></th>
+                  <th>%</th>
+                  <th>Grade</th>
+                </tr>
+              </thead>
+              <tbody id="marks-tbody"></tbody>
+            </table>
+          </div>
+          <div id="marks-empty" class="empty-state">
+            <div class="empty-icon">📊</div>
+            <p>Select a class to enter exam marks.</p>
+          </div>
+        </div>
+
+        <!-- Class Statistics -->
+        <div class="card" style="margin-top:1.5rem;" id="class-stats-card">
+          <div class="card-header">
+            <h2 class="card-title">Class Statistics</h2>
+          </div>
+          <div id="class-stats-content"></div>
+        </div>
+      </section>
+
+      <!-- ===== REPORTS PAGE ===== -->
+      <section class="page" id="page-reports">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Report Cards</h1>
+            <p class="page-subtitle">Generate and view individual student report cards.</p>
+          </div>
+          <div class="header-controls">
+            <select id="report-student" class="filter-select" style="min-width:200px;" onchange="generateReportCard()">
+              <option value="">Select Student</option>
+            </select>
+            <button class="btn btn-secondary" onclick="printReport()">🖨️ Print Report</button>
+          </div>
+        </div>
+
+        <div id="report-card-container">
+          <div class="empty-state">
+            <div class="empty-icon">📄</div>
+            <p>Select a student to generate their report card.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ANALYTICS PAGE ===== -->
+      <section class="page" id="page-analytics">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Performance Analytics</h1>
+            <p class="page-subtitle">Insights and trends across all classes.</p>
+          </div>
+        </div>
+
+        <div class="analytics-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Grade Distribution</h2>
+            </div>
+            <div id="grade-distribution" class="grade-dist"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Subject-wise Average</h2>
+            </div>
+            <div id="subject-averages" class="subject-avg"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:1.5rem;">
+          <div class="card-header">
+            <h2 class="card-title">Class-wise Performance Comparison</h2>
+          </div>
+          <div id="class-comparison"></div>
+        </div>
+
+        <div class="card" style="margin-top:1.5rem;">
+          <div class="card-header">
+            <h2 class="card-title">Students at Risk ⚠️</h2>
+            <span class="badge badge-warning">Below 40%</span>
+          </div>
+          <div id="at-risk-students"></div>
+        </div>
+      </section>
+
+      <!-- ===== TEACHERS PAGE ===== -->
+      <section class="page" id="page-teachers">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Teacher Accounts</h1>
+            <p class="page-subtitle">Create and manage teacher logins with class assignments.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openTeacherModal()">+ Add Teacher</button>
+        </div>
+
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Teacher</th>
+                  <th>Username</th>
+                  <th>Class</th>
+                  <th>Subject</th>
+                  <th>Email</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="teachers-tbody"></tbody>
+            </table>
+          </div>
+          <div id="teachers-empty" class="empty-state" style="display:none;">
+            <div class="empty-icon">👨‍🏫</div>
+            <p>No teacher accounts yet. Add your first teacher!</p>
+            <button class="btn btn-primary" onclick="openTeacherModal()">Add Teacher</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:1.5rem;">
+          <div class="card-header">
+            <h2 class="card-title">Default Login Info</h2>
+          </div>
+          <div style="font-size:0.85rem;color:var(--text-secondary);line-height:1.8;padding:8px 0;">
+            <p>🔑 <strong>Admin Username:</strong> admin &nbsp;|&nbsp; <strong>Password:</strong> admin123</p>
+            <p style="margin-top:8px;">Teachers log in at <a href="login.html"
+                style="color:var(--purple-light);">login.html</a> using their assigned username and password.</p>
+            <p style="margin-top:8px;color:var(--text-muted);font-size:0.8rem;">⚠️ Passwords are stored in browser
+              localStorage. For a production system, use a backend with proper hashing.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===== STUDENT MODAL ===== -->
+  <div class="modal-overlay" id="student-modal" onclick="closeModalOnOverlay(event, 'student-modal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="student-modal-title">Add New Student</h2>
+        <button class="modal-close" onclick="closeModal('student-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="student-form" onsubmit="saveStudent(event)">
+          <input type="hidden" id="student-id-hidden" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="s-name">Full Name *</label>
+              <input type="text" id="s-name" class="form-input" placeholder="e.g. Aarav Sharma" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="s-roll">Roll Number *</label>
+              <input type="text" id="s-roll" class="form-input" placeholder="e.g. 2024001" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="s-class">Class *</label>
+              <select id="s-class" class="form-input" required>
+                <option value="">Select Class</option>
+                <option value="1">Class 1</option>
+                <option value="2">Class 2</option>
+                <option value="3">Class 3</option>
+                <option value="4">Class 4</option>
+                <option value="5">Class 5</option>
+                <option value="6">Class 6</option>
+                <option value="7">Class 7</option>
+                <option value="8">Class 8</option>
+                <option value="9">Class 9</option>
+                <option value="10">Class 10</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="s-gender">Gender *</label>
+              <select id="s-gender" class="form-input" required>
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="s-dob">Date of Birth</label>
+              <input type="date" id="s-dob" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="s-blood">Blood Group</label>
+              <select id="s-blood" class="form-input">
+                <option value="">Select</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="s-address">Address</label>
+              <input type="text" id="s-address" class="form-input" placeholder="Student's home address" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="s-parent">Parent/Guardian Name *</label>
+              <input type="text" id="s-parent" class="form-input" placeholder="e.g. Rajesh Sharma" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="s-contact">Contact Number *</label>
+              <input type="tel" id="s-contact" class="form-input" placeholder="e.g. 9876543210" required />
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="s-email">Parent Email</label>
+              <input type="email" id="s-email" class="form-input" placeholder="parent@email.com" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('student-modal')">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="student-submit-btn">Add Student</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DELETE CONFIRM MODAL ===== -->
+  <div class="modal-overlay" id="confirm-modal" onclick="closeModalOnOverlay(event, 'confirm-modal')">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title">Confirm Delete</h2>
+        <button class="modal-close" onclick="closeModal('confirm-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="confirm-icon">⚠️</div>
+        <p class="confirm-text" id="confirm-text">Are you sure you want to delete this student? This action cannot be
+          undone.</p>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal('confirm-modal')">Cancel</button>
+          <button class="btn btn-danger" id="confirm-action-btn" onclick="">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SETTINGS MODAL ===== -->
+  <div class="modal-overlay" id="settings-modal" onclick="closeModalOnOverlay(event, 'settings-modal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">⚙️ System Configuration</h2>
+        <button class="modal-close" onclick="closeModal('settings-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="background: rgba(0, 206, 201, 0.08); border: 1px solid rgba(0, 206, 201, 0.2); border-radius: 8px; padding: 10px 12px; font-size: 0.8rem; color: var(--teal); margin-bottom: 16px;">
+          ⚙️ <strong>Configuration Overrides</strong>: Settings are loaded from <code style="background:rgba(255,255,255,0.05);padding:2px 4px;border-radius:4px;">config.js</code> by default. Any edits made here will override the defaults and be saved to your browser's local storage.
+        </div>
+        
+        <div class="settings-section">
+          <h3 class="settings-section-title">School Information</h3>
+          <div class="form-group">
+            <label class="form-label">School Name</label>
+            <input type="text" id="school-name-input" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Academic Year</label>
+            <input type="text" id="academic-year-input" class="form-input" />
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3 class="settings-section-title">Google Spreadsheet Mappings</h3>
+          <div id="sheets-config-container">
+            <div id="sheets-links-list" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px;">
+              <!-- Dynamic class link rows will be added here -->
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="addSheetLinkRow()" style="margin-top: 8px; display: flex; align-items: center; gap: 6px; font-size: 0.8rem; padding: 6px 12px;">
+              ➕ Add Class Mapping
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="padding: 16px 28px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('settings-modal')">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="saveSettingsFromUI()">💾 Save Configuration</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TEACHER MODAL ===== -->
+  <div class="modal-overlay" id="teacher-modal" onclick="closeModalOnOverlay(event,'teacher-modal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="teacher-modal-title">Add Teacher Account</h2>
+        <button class="modal-close" onclick="closeModal('teacher-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="teacher-form" onsubmit="saveTeacher(event)">
+          <input type="hidden" id="teacher-id-hidden" />
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Full Name *</label><input type="text" id="t-name"
+                class="form-input" placeholder="e.g. Ms. Priya Mehra" required /></div>
+            <div class="form-group"><label class="form-label">Username *</label><input type="text" id="t-username"
+                class="form-input" placeholder="e.g. teacher_9" required /></div>
+            <div class="form-group"><label class="form-label">Password *</label><input type="text" id="t-password"
+                class="form-input" placeholder="Set a password" required /></div>
+            <div class="form-group"><label class="form-label">Assigned Class *</label>
+              <select id="t-class" class="form-input" required>
+                <option value="">Select Class</option>
+                <option value="1">Class 1</option>
+                <option value="2">Class 2</option>
+                <option value="3">Class 3</option>
+                <option value="4">Class 4</option>
+                <option value="5">Class 5</option>
+                <option value="6">Class 6</option>
+                <option value="7">Class 7</option>
+                <option value="8">Class 8</option>
+                <option value="9">Class 9</option>
+                <option value="10">Class 10</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Subject Specialization</label><input type="text"
+                id="t-subject" class="form-input" placeholder="e.g. Mathematics" /></div>
+            <div class="form-group"><label class="form-label">Email</label><input type="email" id="t-email"
+                class="form-input" placeholder="teacher@school.com" /></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('teacher-modal')">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="teacher-submit-btn">Add Teacher</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TOAST ===== -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

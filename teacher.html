@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="EduTrack Teacher Portal – Manage your class records, attendance, marks and import data." />
+  <title>EduTrack – Teacher Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="12" fill="url(#tlg1)"/>
+          <path d="M20 8L32 14V20C32 26.627 26.627 32 20 32C13.373 32 8 26.627 8 20V14L20 8Z" fill="white" fill-opacity="0.9"/>
+          <path d="M15 20L18.5 23.5L25 17" stroke="#6c5ce7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="tlg1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#00cec9"/><stop offset="1" stop-color="#6c5ce7"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-name">EduTrack</span>
+        <span class="logo-sub">Teacher Portal</span>
+      </div>
+    </div>
+
+    <!-- Teacher Info Badge -->
+    <div class="teacher-info-badge" id="teacher-info-badge">
+      <div class="teacher-badge-avatar" id="teacher-badge-avatar">T</div>
+      <div>
+        <div class="teacher-badge-name" id="teacher-badge-name">Teacher</div>
+        <div class="teacher-badge-class" id="teacher-badge-class">Class —</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section-label">My Class</div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" id="nav-tdashboard" onclick="showPage('tdashboard')">
+        <span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" id="nav-tstudents" onclick="showPage('tstudents')">
+        <span class="nav-icon">👥</span><span class="nav-label">Students</span>
+      </a>
+      <a href="#" class="nav-item" id="nav-tattendance" onclick="showPage('tattendance')">
+        <span class="nav-icon">📋</span><span class="nav-label">Attendance</span>
+      </a>
+      <a href="#" class="nav-item" id="nav-tmarks" onclick="showPage('tmarks')">
+        <span class="nav-icon">📊</span><span class="nav-label">Exam Marks</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-section-label">Data</div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item" id="nav-timport" onclick="showPage('timport')">
+        <span class="nav-icon">📁</span><span class="nav-label">Import / Export Excel</span>
+      </a>
+      <a href="#" class="nav-item" id="nav-treports" onclick="showPage('treports')">
+        <span class="nav-icon">📄</span><span class="nav-label">Report Cards</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="Auth.logout()">
+        <span>🚪</span> Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <div class="main-wrapper" id="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+        <div class="breadcrumb" id="breadcrumb">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-date" id="topbar-date"></div>
+        <div class="class-chip" id="class-chip">Class —</div>
+        <div class="topbar-avatar" id="topbar-avatar">T</div>
+      </div>
+    </header>
+
+    <main class="content" id="content">
+
+      <!-- ===== TEACHER DASHBOARD ===== -->
+      <section class="page active" id="page-tdashboard">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" id="dashboard-greeting">Good morning 👋</h1>
+            <p class="page-subtitle" id="dashboard-subtitle">Here's your class overview for today.</p>
+          </div>
+          <button class="btn btn-primary" onclick="showPage('tstudents')">
+            <span>+</span> Add Student
+          </button>
+        </div>
+
+        <div class="stats-grid" id="t-stats-grid">
+          <div class="stat-card" style="--accent:#6c5ce7;">
+            <div class="stat-icon">👥</div>
+            <div class="stat-info">
+              <div class="stat-value" id="t-stat-total">0</div>
+              <div class="stat-label">Students in Class</div>
+            </div>
+            <div class="stat-glow"></div>
+          </div>
+          <div class="stat-card" style="--accent:#00cec9;">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+              <div class="stat-value" id="t-stat-att">—</div>
+              <div class="stat-label">Avg. Attendance</div>
+            </div>
+            <div class="stat-glow"></div>
+          </div>
+          <div class="stat-card" style="--accent:#fd79a8;">
+            <div class="stat-icon">📊</div>
+            <div class="stat-info">
+              <div class="stat-value" id="t-stat-avg">—</div>
+              <div class="stat-label">Class Average</div>
+            </div>
+            <div class="stat-glow"></div>
+          </div>
+          <div class="stat-card" style="--accent:#fdcb6e;">
+            <div class="stat-icon">🏆</div>
+            <div class="stat-info">
+              <div class="stat-value" id="t-stat-topper">—</div>
+              <div class="stat-label">Top Performer</div>
+            </div>
+            <div class="stat-glow"></div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Class Students</h2>
+              <button class="btn-link" onclick="showPage('tstudents')">Manage →</button>
+            </div>
+            <div id="t-recent-list" class="recent-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Quick Actions</h2>
+            </div>
+            <div class="quick-actions-grid">
+              <button class="quick-action-card" onclick="showPage('tattendance')">
+                <div class="qa-icon">📋</div>
+                <div class="qa-label">Mark Attendance</div>
+              </button>
+              <button class="quick-action-card" onclick="showPage('tmarks')">
+                <div class="qa-icon">📝</div>
+                <div class="qa-label">Enter Marks</div>
+              </button>
+              <button class="quick-action-card" onclick="showPage('timport')">
+                <div class="qa-icon">📁</div>
+                <div class="qa-label">Import Excel</div>
+              </button>
+              <button class="quick-action-card" onclick="showPage('treports')">
+                <div class="qa-icon">📄</div>
+                <div class="qa-label">View Reports</div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STUDENTS (TEACHER) ===== -->
+      <section class="page" id="page-tstudents">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" id="students-page-title">Class Students</h1>
+            <p class="page-subtitle">Manage students in your assigned class.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openStudentModal()">+ Add Student</button>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="t-student-search" class="filter-input" placeholder="🔍  Search by name or roll no..." oninput="renderStudentTable()" />
+        </div>
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead><tr><th>Student</th><th>Roll No</th><th>Gender</th><th>Parent</th><th>Contact</th><th>Avg. Marks</th><th>Attendance</th><th>Actions</th></tr></thead>
+              <tbody id="t-students-tbody"></tbody>
+            </table>
+          </div>
+          <div id="t-students-empty" class="empty-state" style="display:none;">
+            <div class="empty-icon">🎓</div>
+            <p>No students yet. Add your first student or import from Excel!</p>
+            <button class="btn btn-primary" onclick="openStudentModal()">Add Student</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ATTENDANCE (TEACHER) ===== -->
+      <section class="page" id="page-tattendance">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Daily Attendance</h1>
+            <p class="page-subtitle">Mark and track your class attendance records.</p>
+          </div>
+          <div class="header-controls">
+            <input type="date" id="t-att-date" class="filter-input" style="width:auto;" />
+            <button class="btn btn-primary" onclick="saveAttendance()">💾 Save Attendance</button>
+          </div>
+        </div>
+        <div class="attendance-summary">
+          <div class="att-pill att-present" id="t-att-present">Present: 0</div>
+          <div class="att-pill att-absent" id="t-att-absent">Absent: 0</div>
+          <div class="att-pill att-late" id="t-att-late">Late: 0</div>
+        </div>
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table" id="t-att-table">
+              <thead><tr><th>Student</th><th>Roll No</th><th>Status</th><th>Remark</th></tr></thead>
+              <tbody id="t-att-tbody"></tbody>
+            </table>
+          </div>
+          <div id="t-att-empty" class="empty-state" style="display:none;">
+            <div class="empty-icon">📋</div><p>No students in your class yet.</p>
+          </div>
+        </div>
+        <div class="card" style="margin-top:1.5rem;">
+          <div class="card-header"><h2 class="card-title">Attendance History</h2></div>
+          <div id="t-att-history"></div>
+        </div>
+      </section>
+
+      <!-- ===== MARKS (TEACHER) ===== -->
+      <section class="page" id="page-tmarks">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Exam Marks</h1>
+            <p class="page-subtitle">Input and manage your class examination results.</p>
+          </div>
+          <div class="header-controls">
+            <select id="t-marks-exam" class="filter-select">
+              <option value="Unit Test 1">Unit Test 1</option>
+              <option value="Unit Test 2">Unit Test 2</option>
+              <option value="Midterm">Midterm</option>
+              <option value="Final Exam">Final Exam</option>
+            </select>
+            <button class="btn btn-primary" onclick="saveMarks()">💾 Save Marks</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table" id="t-marks-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Math <span class="max-marks">/100</span></th>
+                  <th>Science <span class="max-marks">/100</span></th>
+                  <th>English <span class="max-marks">/100</span></th>
+                  <th>History <span class="max-marks">/100</span></th>
+                  <th>Computer <span class="max-marks">/100</span></th>
+                  <th>Total</th><th>%</th><th>Grade</th>
+                </tr>
+              </thead>
+              <tbody id="t-marks-tbody"></tbody>
+            </table>
+          </div>
+          <div id="t-marks-empty" class="empty-state" style="display:none;">
+            <div class="empty-icon">📊</div><p>No students in your class yet.</p>
+          </div>
+        </div>
+        <div class="card" style="margin-top:1.5rem;" id="t-class-stats-card">
+          <div class="card-header"><h2 class="card-title">Class Statistics</h2></div>
+          <div id="t-class-stats-content"></div>
+        </div>
+      </section>
+
+      <!-- ===== IMPORT / EXPORT ===== -->
+      <section class="page" id="page-timport">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Import / Export Excel</h1>
+            <p class="page-subtitle">Download templates, fill them in Excel, and upload them back to sync your data.</p>
+          </div>
+        </div>
+
+        <!-- How it Works -->
+        <div class="how-it-works card" style="margin-bottom:1.5rem;">
+          <div class="card-header"><h2 class="card-title">📖 How it Works</h2></div>
+          <div class="steps-row">
+            <div class="step-item">
+              <div class="step-num">1</div>
+              <div class="step-text"><strong>Download Template</strong><br/>Get the CSV template for Students, Marks, or Attendance.</div>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="step-item">
+              <div class="step-num">2</div>
+              <div class="step-text"><strong>Fill in Excel</strong><br/>Open the CSV in Excel or Google Sheets and fill in the data.</div>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="step-item">
+              <div class="step-num">3</div>
+              <div class="step-text"><strong>Save as CSV</strong><br/>Save/Export the file as a CSV (.csv) file.</div>
+            </div>
+            <div class="step-arrow">→</div>
+            <div class="step-item">
+              <div class="step-num">4</div>
+              <div class="step-text"><strong>Upload Here</strong><br/>Upload the CSV and confirm the import below.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Template Downloads -->
+        <div class="template-cards" style="margin-bottom:1.5rem;">
+          <div class="template-card">
+            <div class="template-card-icon">👥</div>
+            <div class="template-card-info">
+              <div class="template-card-title">Students Template</div>
+              <div class="template-card-desc">Name, Roll No, Gender, DOB, Blood Group, Parent, Contact</div>
+            </div>
+            <button class="btn btn-secondary" onclick="downloadTemplate('students')">⬇️ Download</button>
+          </div>
+          <div class="template-card">
+            <div class="template-card-icon">📊</div>
+            <div class="template-card-info">
+              <div class="template-card-title">Marks Template</div>
+              <div class="template-card-desc">Roll No, Exam Type, Math, Science, English, History, Computer</div>
+            </div>
+            <button class="btn btn-secondary" onclick="downloadTemplate('marks')">⬇️ Download</button>
+          </div>
+          <div class="template-card">
+            <div class="template-card-icon">📋</div>
+            <div class="template-card-info">
+              <div class="template-card-title">Attendance Template</div>
+              <div class="template-card-desc">Roll No, Date (YYYY-MM-DD), Status (Present/Absent/Late), Remark</div>
+            </div>
+            <button class="btn btn-secondary" onclick="downloadTemplate('attendance')">⬇️ Download</button>
+          </div>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">📤 Upload & Import</h2>
+            <select id="import-type" class="filter-select" onchange="clearImportPreview()">
+              <option value="students">Students</option>
+              <option value="marks">Marks</option>
+              <option value="attendance">Attendance</option>
+            </select>
+          </div>
+
+          <!-- Drop Zone -->
+          <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+            <div class="drop-zone-inner">
+              <div class="drop-zone-icon">📂</div>
+              <div class="drop-zone-title">Drag & Drop your CSV file here</div>
+              <div class="drop-zone-sub">or click to browse · Supports .csv and .xlsx files</div>
+              <input type="file" id="file-input" accept=".csv,.xlsx,.xls" style="display:none;" onchange="handleFileSelect(this)" />
+            </div>
+          </div>
+
+          <!-- Preview Area -->
+          <div id="import-preview" style="display:none; margin-top:1.5rem;">
+            <div class="preview-header">
+              <div class="preview-title" id="preview-title">Preview (0 rows)</div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-secondary" onclick="clearImportPreview()">✕ Clear</button>
+                <button class="btn btn-primary" onclick="confirmImport()" id="confirm-import-btn">✅ Confirm Import</button>
+              </div>
+            </div>
+            <div class="table-responsive" style="margin-top:12px;">
+              <table class="data-table" id="preview-table">
+                <thead id="preview-thead"></thead>
+                <tbody id="preview-tbody"></tbody>
+              </table>
+            </div>
+            <div id="preview-stats" class="preview-stats"></div>
+          </div>
+        </div>
+
+        <!-- Export Section -->
+        <div class="card" style="margin-top:1.5rem;">
+          <div class="card-header">
+            <h2 class="card-title">⬇️ Export Class Data</h2>
+          </div>
+          <div class="template-cards">
+            <div class="template-card">
+              <div class="template-card-icon">👥</div>
+              <div class="template-card-info">
+                <div class="template-card-title">Export Students</div>
+                <div class="template-card-desc">Download your class student list as CSV</div>
+              </div>
+              <button class="btn btn-secondary" onclick="exportData('students')">📤 Export</button>
+            </div>
+            <div class="template-card">
+              <div class="template-card-icon">📊</div>
+              <div class="template-card-info">
+                <div class="template-card-title">Export Marks</div>
+                <div class="template-card-desc">Download all exam marks for your class</div>
+              </div>
+              <button class="btn btn-secondary" onclick="exportData('marks')">📤 Export</button>
+            </div>
+            <div class="template-card">
+              <div class="template-card-icon">📋</div>
+              <div class="template-card-info">
+                <div class="template-card-title">Export Attendance</div>
+                <div class="template-card-desc">Download attendance records for your class</div>
+              </div>
+              <button class="btn btn-secondary" onclick="exportData('attendance')">📤 Export</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== REPORT CARDS (TEACHER) ===== -->
+      <section class="page" id="page-treports">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Report Cards</h1>
+            <p class="page-subtitle">Generate and print individual student report cards.</p>
+          </div>
+          <div class="header-controls">
+            <select id="t-report-student" class="filter-select" style="min-width:200px;" onchange="generateReportCard()">
+              <option value="">Select Student</option>
+            </select>
+            <button class="btn btn-secondary" onclick="window.print()">🖨️ Print Report</button>
+          </div>
+        </div>
+        <div id="t-report-card-container">
+          <div class="empty-state">
+            <div class="empty-icon">📄</div>
+            <p>Select a student to generate their report card.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===== STUDENT MODAL ===== -->
+  <div class="modal-overlay" id="student-modal" onclick="closeModalOnOverlay(event,'student-modal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="student-modal-title">Add New Student</h2>
+        <button class="modal-close" onclick="closeModal('student-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="student-form" onsubmit="saveStudent(event)">
+          <input type="hidden" id="student-id-hidden" />
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Full Name *</label><input type="text" id="s-name" class="form-input" placeholder="Student's full name" required /></div>
+            <div class="form-group"><label class="form-label">Roll Number *</label><input type="text" id="s-roll" class="form-input" placeholder="e.g. 2024001" required /></div>
+            <div class="form-group"><label class="form-label">Gender *</label><select id="s-gender" class="form-input" required><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+            <div class="form-group"><label class="form-label">Date of Birth</label><input type="date" id="s-dob" class="form-input" /></div>
+            <div class="form-group"><label class="form-label">Blood Group</label><select id="s-blood" class="form-input"><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div>
+            <div class="form-group"><label class="form-label">Parent Name *</label><input type="text" id="s-parent" class="form-input" placeholder="Parent/Guardian name" required /></div>
+            <div class="form-group"><label class="form-label">Contact Number *</label><input type="tel" id="s-contact" class="form-input" placeholder="Mobile number" required /></div>
+            <div class="form-group"><label class="form-label">Parent Email</label><input type="email" id="s-email" class="form-input" placeholder="parent@email.com" /></div>
+            <div class="form-group full-width"><label class="form-label">Address</label><input type="text" id="s-address" class="form-input" placeholder="Home address" /></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('student-modal')">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="student-submit-btn">Add Student</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CONFIRM MODAL ===== -->
+  <div class="modal-overlay" id="confirm-modal" onclick="closeModalOnOverlay(event,'confirm-modal')">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title">Confirm Delete</h2>
+        <button class="modal-close" onclick="closeModal('confirm-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="confirm-icon">⚠️</div>
+        <p class="confirm-text" id="confirm-text">Are you sure?</p>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal('confirm-modal')">Cancel</button>
+          <button class="btn btn-danger" id="confirm-action-btn">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="auth.js"></script>
+  <script src="teacher-app.js"></script>
+</body>
+</html>
